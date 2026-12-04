@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TE OMOR</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #000;
+  color: #ff0000;
+  font-family: "Courier New", monospace;
+  overflow: hidden;
+  height: 100vh;
+}
+
+#screen {
+  height: 100vh;
+  overflow: hidden;
+  padding: 18px;
+  font-size: clamp(18px, 3vw, 32px);
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 5px red, 0 0 15px red;
+  animation: shake .08s infinite;
+}
+
+.line {
+  animation: appear .08s;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateX(-15px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shake {
+  0% { transform: translate(0); }
+  25% { transform: translate(1px, -1px); }
+  50% { transform: translate(-1px, 1px); }
+  75% { transform: translate(1px, 1px); }
+  100% { transform: translate(0); }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    transparent 0px,
+    rgba(255,0,0,.08) 1px,
+    transparent 3px
+  );
+  animation: flicker .1s infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: .4; }
+  50% { opacity: .9; }
+}
+
+.glitch {
+  position: fixed;
+  inset: 0;
+  background: red;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash {
+  animation: flash .12s;
+}
+
+@keyframes flash {
+  0% { opacity: .3; }
+  100% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<div class="glitch" id="glitch"></div>
+
+<script>
+const screen = document.getElementById("screen");
+const glitch = document.getElementById("glitch");
+
+let count = 0;
+let speed = 180;
+
+function write() {
+  const line = document.createElement("div");
+  line.className = "line";
+
+  line.textContent = "TE OMOR ".repeat(
+    Math.floor(Math.random() * 5) + 2
+  );
+
+  screen.appendChild(line);
+  count++;
+
+  if (count % 7 === 0) {
+    glitch.classList.remove("flash");
+    void glitch.offsetWidth;
+    glitch.classList.add("flash");
+  }
+
+  if (screen.children.length > 100) {
+    screen.removeChild(screen.firstChild);
+  }
+
+  screen.scrollTop = screen.scrollHeight;
+
+  if (speed > 15) speed *= 0.96;
+
+  setTimeout(write, speed);
+}
+
+write();
+</script>
+</body>
+</html>
